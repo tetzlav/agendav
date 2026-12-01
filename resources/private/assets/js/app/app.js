@@ -91,12 +91,37 @@ $(document).ready(function() {
 
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
+  var sidebar_layout = $('#sidebar').parent();
+  var sidebar_key = 'agendav.sidebarCollapsed:' + AgenDAVConf.base_app_url;
+  var sidebar_collapsed = false;
+  if (!kiosk_mode) {
+    try {
+      sidebar_collapsed = window.localStorage.getItem(sidebar_key) === 'true';
+    } catch (e) {
+      // Storage is optional, e.g. in restricted browser contexts.
+    }
+    sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
+  }
+
+  function update_sidebar_button() {
+    var labels = AgenDAVConf.i18n;
+    var label = sidebar_collapsed
+      ? labels['labels.show_calendar_sidebar'] || 'Show calendar list'
+      : labels['labels.hide_calendar_sidebar'] || 'Hide calendar list';
+    $('#calendar_view .fc-calendarSidebar-button').attr({
+      'aria-controls': 'sidebar',
+      'aria-expanded': sidebar_collapsed ? 'false' : 'true',
+      'aria-label': label,
+      'title': label
+    }).toggleClass('fc-state-active', !sidebar_collapsed)
+      .empty().append($('<i class="fa fa-list" aria-hidden="true">'));
+  }
 
   // Calendar controls, hidden in kiosk mode (title only)
   var calendar_header = {
     right:   'month,agendaWeek,agendaDay teamMonth,teamWeek,teamDay teamView customizable_list',
     center: 'title',
-    left:  'today prev,next'
+    left:  'calendarSidebar today prev,next'
   };
   if (kiosk_mode) {
     calendar_header = {
@@ -117,11 +142,7 @@ $(document).ready(function() {
     weekNumbers: AgenDAVUserPrefs.show_week_nb,
     weekNumberCalculation: 'ISO',
     weekNumbersWithinDays: true,
-    height: calendar_height(),
-    windowResize: function(view) {
-      var new_height = calendar_height();
-      $(this).fullCalendar('option', 'height', new_height);
-    },
+    height: calendar_height,
     views: {
       customizable_list: {
         type: 'list',
@@ -131,6 +152,19 @@ $(document).ready(function() {
     },
     header: calendar_header,
     customButtons: {
+      calendarSidebar: {
+        click: function() {
+          sidebar_collapsed = !sidebar_collapsed;
+          sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
+          update_sidebar_button();
+          $('#calendar_view').fullCalendar('render');
+          try {
+            window.localStorage.setItem(sidebar_key, String(sidebar_collapsed));
+          } catch (e) {
+            // The toggle still works for the current page.
+          }
+        }
+      },
       teamView: {
         text: AgenDAVConf.i18n['labels.view_team'] || 'Team view',
         click: function() {
@@ -176,6 +210,7 @@ $(document).ready(function() {
       calendar.find('.fc-teamMonth-button').parent('.fc-button-group').toggle(team);
       calendar.find('.fc-teamView-button').toggleClass('fc-state-active', team)
         .attr('aria-pressed', team ? 'true' : 'false');
+      update_sidebar_button();
       var headers = calendar.find('.fc-day-header[data-date]');
       headers.toggleClass('fc-clickable-day-header', headers.length > 1 && !kiosk_mode);
     },
@@ -452,7 +487,7 @@ $(document).ready(function() {
  */
 var calendar_height = function calendar_height() {
   var offset = $('#calendar_view').offset();
-  return $(window).height() - Math.ceil(offset.top) - 30;
+  return Math.max(300, $(window).height() - Math.ceil(offset.top) - 30);
 };
 
 /**

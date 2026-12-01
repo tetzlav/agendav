@@ -105,6 +105,20 @@ span.username {
   .make-md-column(10);
 }
 
+.calendar-sidebar-collapsed {
+  > #sidebar {
+    display: none;
+  }
+
+  > #content {
+    width: 100%;
+  }
+}
+
+.fc button.fc-calendarSidebar-button {
+  width: 2.6em;
+}
+
 // Kiosk mode: show the calendar only
 .kiosk-mode {
   // Space at the top, since the navbar is hidden
