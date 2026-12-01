@@ -95,6 +95,12 @@
         <span class="help-block">{% trans %}messages.help_default_view{% endtrans %}</span>
     </div>
 
+    <div class="checkbox">
+        <label>
+            <input type="checkbox" name="sidebar_start_collapsed" value="true"{% if sidebar_start_collapsed %} checked="checked"{% endif %}>
+            {% trans %}labels.sidebar_start_collapsed{% endtrans %}
+        </label>
+    </div>
 
     <div class="form-group">
         <label for="show_week_nb">{% trans %}labels.show_week_nb{% endtrans %}</label>

@@ -232,38 +232,15 @@ overwritten on upgrades.
    the user enables a calendar in the sidebar. Useful for accounts with many
    calendars, to reduce the load on the CalDAV server. Disabled by default.
 
-.. confval:: calendar.show_sidebar
-
-   Shows the calendar sidebar and its toolbar toggle. Disable this option to
-   give the calendar the full width while keeping date navigation and view
-   controls available. Calendar selections in user preferences still apply.
-   When the sidebar is disabled, :confval:`calendar.start_hidden` is ignored
-   because there is no control to re-enable calendars.
-
-.. confval:: calendar.sidebar_start_collapsed
-
-   Starts every page load with the sidebar collapsed. Users can open it with
-   the toolbar toggle when :confval:`calendar.show_sidebar` is enabled. When
-   this setting is disabled, the browser remembers the last position.
-
-.. confval:: calendar.start_view
-
-   Overrides the start view for every user, including users who already
-   saved a preference. Accepts the same values as :confval:`defaults.default_view`.
-   Leave empty to use user preferences. Users can still switch views.
-
-   For a team dashboard with a collapsible sidebar, set in ``config/settings.php``::
-
-     'calendar.start_view' => 'team_week',
-     'calendar.show_sidebar' => true,
-     'calendar.sidebar_start_collapsed' => true,
-
 .. confval:: calendar.read_only
 
    Makes the whole instance read-only for every session, regardless of the
    login method: disables creating, editing and deleting events and
    calendars, and hides the preferences page. Useful for a team calendar
    where users can see their own calendars but not change them.
+
+   For a team dashboard, save the account's default view and sidebar startup
+   preference before enabling read-only mode.
 
 .. confval:: calendar.kiosk_mode
 

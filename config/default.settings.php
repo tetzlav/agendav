@@ -192,15 +192,6 @@ return [
     // the user enables a calendar.
     'calendar.start_hidden' => false,
 
-    // Display the calendar sidebar and its toggle.
-    'calendar.show_sidebar' => true,
-
-    // Start with the sidebar collapsed, keeping the toggle available.
-    'calendar.sidebar_start_collapsed' => false,
-
-    // Override the saved start view. Leave empty to use user preferences.
-    'calendar.start_view' => '',
-
     // Make the whole instance read-only: disables creating, editing and
     // deleting events and calendars, and hides the preferences page.
     'calendar.read_only' => false,

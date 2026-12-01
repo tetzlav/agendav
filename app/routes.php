@@ -26,8 +26,6 @@ return function (App $app) {
         $g->get('/', function (ServerRequestInterface $request, ResponseInterface $response) use ($container) {
             $body = $container->get('twig')->render('calendar.html', [
                 'json_config' => (new JavaScriptCode($container))->renderConfig($request),
-                'calendar_sidebar_collapsed' => $container->get('calendar.show_sidebar') !== true
-                    || $container->get('calendar.sidebar_start_collapsed') === true,
             ]);
             $response->getBody()->write($body);
             return $response;

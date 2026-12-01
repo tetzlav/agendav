@@ -140,6 +140,7 @@ $translations = [
 
     'labels.defaultcalendar' => 'Default calendar',
     'labels.default_view' => 'Default view',
+    'labels.sidebar_start_collapsed' => 'Collapse the calendar list on startup',
     'labels.hide_weekends' => 'Hide weekends',
     'labels.working_hours' => 'Working hours',
     'labels.color_scheme' => 'Color scheme',

@@ -78,11 +78,6 @@ $(document).ready(function() {
     'team_week': 'teamWeek',
     'team_month': 'teamMonth'
   };
-  var start_view = AgenDAVConf.calendar_start_view;
-  if (!Object.prototype.hasOwnProperty.call(fullcalendar_views, start_view)) {
-    start_view = AgenDAVUserPrefs.default_view;
-  }
-
   register_team_views();
 
   var alternate_views = {};
@@ -95,18 +90,8 @@ $(document).ready(function() {
 
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
-  var sidebar_enabled = AgenDAVConf.calendar_show_sidebar !== false;
-  var sidebar_starts_collapsed = AgenDAVConf.calendar_sidebar_start_collapsed === true;
   var sidebar_layout = $('#sidebar').parent();
-  var sidebar_key = 'agendav.sidebarCollapsed:' + AgenDAVConf.base_app_url;
-  var sidebar_collapsed = !sidebar_enabled || sidebar_starts_collapsed;
-  if (!kiosk_mode && sidebar_enabled && !sidebar_starts_collapsed) {
-    try {
-      sidebar_collapsed = window.localStorage.getItem(sidebar_key) === 'true';
-    } catch (e) {
-      // Storage is optional, e.g. in restricted browser contexts.
-    }
-  }
+  var sidebar_collapsed = AgenDAVUserPrefs.sidebar_start_collapsed === true;
   sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
 
   function update_sidebar_button() {
@@ -127,7 +112,7 @@ $(document).ready(function() {
   var calendar_header = {
     right:   'month,agendaWeek,agendaDay teamMonth,teamWeek,teamDay teamView customizable_list',
     center: 'title',
-    left:  (sidebar_enabled ? 'calendarSidebar ' : '') + 'today prev,next'
+    left:  'calendarSidebar today prev,next'
   };
   if (kiosk_mode) {
     calendar_header = {
@@ -164,13 +149,6 @@ $(document).ready(function() {
           sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
           update_sidebar_button();
           $('#calendar_view').fullCalendar('render');
-          if (!sidebar_starts_collapsed) {
-            try {
-              window.localStorage.setItem(sidebar_key, String(sidebar_collapsed));
-            } catch (e) {
-              // The toggle still works for the current page.
-            }
-          }
         }
       },
       teamView: {
@@ -184,7 +162,7 @@ $(document).ready(function() {
     },
     navLinks: false,
 
-    defaultView: fullcalendar_views[start_view],
+    defaultView: fullcalendar_views[AgenDAVUserPrefs.default_view],
     theme: false,
     slotLabelFormat: AgenDAVDateAndTime.fullCalendarFormat[AgenDAVUserPrefs.time_format],
     slotMinutes: 30,
@@ -1304,8 +1282,7 @@ var update_calendar_list = function update_calendar_list(maskbody) {
   updcalendar_ajax_req.done(function(data, textStatus, jqXHR) {
     var was_hidden = {};
     var is_first_load = $('.calendar_list li.available_calendar').length === 0;
-    var hide_all = is_first_load && AgenDAVConf.calendar_start_hidden === true
-      && AgenDAVConf.calendar_show_sidebar !== false;
+    var hide_all = is_first_load && AgenDAVConf.calendar_start_hidden === true;
 
     // Remove old eventSources and remove every list item
     $('.calendar_list li.available_calendar').each(function(index) {
