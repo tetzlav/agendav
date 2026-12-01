@@ -74,6 +74,8 @@ class JavaScriptCode
             'calendar_read_only' => $this->container->get('calendar.read_only') === true,
             'calendar_kiosk_mode' => $this->container->get('calendar.kiosk_mode') === true,
             'calendar_show_sidebar' => $this->container->get('calendar.show_sidebar') === true,
+            'calendar_sidebar_start_collapsed' => $this->container->get('calendar.sidebar_start_collapsed') === true,
+            'calendar_start_view' => (string) $this->container->get('calendar.start_view'),
             'calendar_start_hidden' => $this->container->get('calendar.start_hidden') === true,
         ];
 

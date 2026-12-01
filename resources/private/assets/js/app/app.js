@@ -78,6 +78,10 @@ $(document).ready(function() {
     'team_week': 'teamWeek',
     'team_month': 'teamMonth'
   };
+  var start_view = AgenDAVConf.calendar_start_view;
+  if (!Object.prototype.hasOwnProperty.call(fullcalendar_views, start_view)) {
+    start_view = AgenDAVUserPrefs.default_view;
+  }
 
   register_team_views();
 
@@ -92,10 +96,11 @@ $(document).ready(function() {
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
   var sidebar_enabled = AgenDAVConf.calendar_show_sidebar !== false;
+  var sidebar_starts_collapsed = AgenDAVConf.calendar_sidebar_start_collapsed === true;
   var sidebar_layout = $('#sidebar').parent();
   var sidebar_key = 'agendav.sidebarCollapsed:' + AgenDAVConf.base_app_url;
-  var sidebar_collapsed = !sidebar_enabled;
-  if (!kiosk_mode && sidebar_enabled) {
+  var sidebar_collapsed = !sidebar_enabled || sidebar_starts_collapsed;
+  if (!kiosk_mode && sidebar_enabled && !sidebar_starts_collapsed) {
     try {
       sidebar_collapsed = window.localStorage.getItem(sidebar_key) === 'true';
     } catch (e) {
@@ -159,10 +164,12 @@ $(document).ready(function() {
           sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
           update_sidebar_button();
           $('#calendar_view').fullCalendar('render');
-          try {
-            window.localStorage.setItem(sidebar_key, String(sidebar_collapsed));
-          } catch (e) {
-            // The toggle still works for the current page.
+          if (!sidebar_starts_collapsed) {
+            try {
+              window.localStorage.setItem(sidebar_key, String(sidebar_collapsed));
+            } catch (e) {
+              // The toggle still works for the current page.
+            }
           }
         }
       },
@@ -177,7 +184,7 @@ $(document).ready(function() {
     },
     navLinks: false,
 
-    defaultView: fullcalendar_views[AgenDAVUserPrefs.default_view],
+    defaultView: fullcalendar_views[start_view],
     theme: false,
     slotLabelFormat: AgenDAVDateAndTime.fullCalendarFormat[AgenDAVUserPrefs.time_format],
     slotMinutes: 30,

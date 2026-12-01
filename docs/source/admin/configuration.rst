@@ -240,10 +240,23 @@ overwritten on upgrades.
    When the sidebar is disabled, :confval:`calendar.start_hidden` is ignored
    because there is no control to re-enable calendars.
 
-   For a full-width team dashboard, set in ``config/settings.php``::
+.. confval:: calendar.sidebar_start_collapsed
 
-     'defaults.default_view' => 'team_week',
-     'calendar.show_sidebar' => false,
+   Starts every page load with the sidebar collapsed. Users can open it with
+   the toolbar toggle when :confval:`calendar.show_sidebar` is enabled. When
+   this setting is disabled, the browser remembers the last position.
+
+.. confval:: calendar.start_view
+
+   Overrides the start view for every user, including users who already
+   saved a preference. Accepts the same values as :confval:`defaults.default_view`.
+   Leave empty to use user preferences. Users can still switch views.
+
+   For a team dashboard with a collapsible sidebar, set in ``config/settings.php``::
+
+     'calendar.start_view' => 'team_week',
+     'calendar.show_sidebar' => true,
+     'calendar.sidebar_start_collapsed' => true,
 
 .. confval:: calendar.read_only
 
