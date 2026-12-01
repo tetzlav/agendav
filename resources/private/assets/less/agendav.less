@@ -402,6 +402,106 @@ span.table_title {
   cursor: pointer;
 }
 
+#calendar_view .team-week-table {
+  table-layout: fixed;
+  min-width: 52em;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th, td {
+    border-width: 0 1px 1px 0;
+    padding: 5px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    background-color: @gray-lighter;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  th:first-child {
+    position: sticky;
+    left: 0;
+    width: 10em;
+  }
+
+  thead th:first-child {
+    z-index: 3;
+  }
+
+  tbody th {
+    background-color: @agendavbgColor;
+    font-weight: normal;
+    z-index: 1;
+  }
+
+  tbody td {
+    height: 2.5em;
+  }
+
+  thead th.fc-today {
+    background-color: #fcf8e3;
+  }
+
+  .team-week-color {
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    margin-right: .4em;
+    border-radius: 2px;
+  }
+
+  .team-week-event {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 2px 4px;
+    margin: 0 0 2px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  button.team-week-event {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@media (max-width: @screen-xs-max) {
+  #calendar_view.team-week-active .fc-toolbar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .fc-left, .fc-center, .fc-right {
+      float: none;
+    }
+
+    .fc-center {
+      order: -1;
+      width: 100%;
+
+      h2 {
+        float: none;
+        display: inline-block;
+      }
+    }
+  }
+}
+
 div.preferences-container {
   .make-md-column(7);
 }
