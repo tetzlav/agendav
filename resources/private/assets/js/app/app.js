@@ -74,17 +74,27 @@ $(document).ready(function() {
     'week': 'agendaWeek',
     'day': 'agendaDay',
     'list': 'customizable_list',
-    'team_week': 'teamWeek'
+    'team_day': 'teamDay',
+    'team_week': 'teamWeek',
+    'team_month': 'teamMonth'
   };
 
-  register_team_week_view();
+  register_team_views();
+
+  var alternate_views = {};
+  $.each(['day', 'week', 'month'], function(_, period) {
+    var standard = fullcalendar_views[period];
+    var team = fullcalendar_views['team_' + period];
+    alternate_views[standard] = team;
+    alternate_views[team] = standard;
+  });
 
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
 
   // Calendar controls, hidden in kiosk mode (title only)
   var calendar_header = {
-    right:   'month,agendaWeek,agendaDay,teamWeek customizable_list',
+    right:   'month,agendaWeek,agendaDay teamMonth,teamWeek,teamDay teamView customizable_list',
     center: 'title',
     left:  'today prev,next'
   };
@@ -120,8 +130,15 @@ $(document).ready(function() {
       }
     },
     header: calendar_header,
-    buttonText: {
-      teamWeek: AgenDAVConf.i18n['labels.view_team_week'] || 'Team week'
+    customButtons: {
+      teamView: {
+        text: AgenDAVConf.i18n['labels.view_team'] || 'Team view',
+        click: function() {
+          var calendar = $('#calendar_view');
+          var view = calendar.fullCalendar('getView');
+          calendar.fullCalendar('changeView', alternate_views[view.name] || 'teamWeek');
+        }
+      }
     },
     navLinks: false,
 
@@ -152,8 +169,14 @@ $(document).ready(function() {
     // Only day headers that can actually switch to day view (i.e. there
     // is more than one column) should look clickable, never in kiosk mode
     viewRender: function(view) {
-      $('#calendar_view').toggleClass('team-week-active', view.name === 'teamWeek');
-      var headers = $('#calendar_view .fc-day-header[data-date]');
+      var calendar = $('#calendar_view');
+      var team = is_team_view(view);
+      calendar.toggleClass('team-view-active', team);
+      calendar.find('.fc-month-button').parent('.fc-button-group').toggle(!team);
+      calendar.find('.fc-teamMonth-button').parent('.fc-button-group').toggle(team);
+      calendar.find('.fc-teamView-button').toggleClass('fc-state-active', team)
+        .attr('aria-pressed', team ? 'true' : 'false');
+      var headers = calendar.find('.fc-day-header[data-date]');
       headers.toggleClass('fc-clickable-day-header', headers.length > 1 && !kiosk_mode);
     },
 
@@ -1324,7 +1347,7 @@ var update_calendar_list = function update_calendar_list(maskbody) {
 
     // No calendars?
     if (count === 0) {
-      refresh_team_week_rows();
+      refresh_team_rows();
       // Some CalDAV servers (e.g. DAViCal) create first calendar on first
       // login. Let's reload calendar list again
       var last_calendar_count = $('#calendar_view').data('calendar-count');
@@ -1370,7 +1393,7 @@ var update_calendar_list = function update_calendar_list(maskbody) {
     while (collected_event_sources.length) {
       $('#calendar_view').fullCalendar('addEventSource', collected_event_sources.pop());
     }
-    refresh_team_week_rows();
+    refresh_team_rows();
 
     if (AgenDAVConf.calendar_read_only !== true) {
       $('#shortcut_add_event').removeAttr('disabled');
@@ -1746,22 +1769,32 @@ var reminders_manager_no_entries_placeholder = function reminders_manager_no_ent
 
 /**
  * Use FullCalendar's list view to slice events by day, then lay the segments
- * out by calendar and weekday instead of listing them chronologically.
+ * out by calendar and date instead of listing them chronologically.
  */
-var register_team_week_view = function register_team_week_view() {
+var team_view_durations = {
+  teamDay: { days: 1 },
+  teamWeek: { weeks: 1 },
+  teamMonth: { months: 1 }
+};
+
+var is_team_view = function is_team_view(view) {
+  return Object.prototype.hasOwnProperty.call(team_view_durations, view.name);
+};
+
+var register_team_views = function register_team_views() {
   var fc = $.fullCalendar;
 
-  function TeamWeekEventRenderer(component, fill_renderer) {
+  function TeamEventRenderer(component, fill_renderer) {
     fc.ListEventRenderer.call(this, component, fill_renderer);
   }
-  TeamWeekEventRenderer.prototype = Object.create(fc.ListEventRenderer.prototype);
-  TeamWeekEventRenderer.prototype.constructor = TeamWeekEventRenderer;
-  TeamWeekEventRenderer.prototype.fgSegHtml = function(seg) {
+  TeamEventRenderer.prototype = Object.create(fc.ListEventRenderer.prototype);
+  TeamEventRenderer.prototype.constructor = TeamEventRenderer;
+  TeamEventRenderer.prototype.fgSegHtml = function(seg) {
     var event = seg.footprint.getEventLegacy();
     var event_def = seg.footprint.eventDef;
     var kiosk = AgenDAVConf.calendar_kiosk_mode === true;
     var element = $(kiosk ? '<div>' : '<button type="button">')
-      .addClass('fc-list-item fc-event team-week-event')
+      .addClass('fc-list-item fc-event team-calendar-event')
       .css({
         backgroundColor: this.getBgColor(event_def),
         color: this.getTextColor(event_def)
@@ -1775,13 +1808,12 @@ var register_team_week_view = function register_team_week_view() {
     return element.append($('<span class="fc-title">').text(event.title))[0].outerHTML;
   };
 
-  fc.defineView('teamWeek', {
-    duration: { weeks: 1 },
+  fc.defineView('teamCalendar', {
     defaults: {
       nextDayThreshold: '00:00:00'
     },
     'class': fc.ListView.extend({
-      eventRendererClass: TeamWeekEventRenderer,
+      eventRendererClass: TeamEventRenderer,
       eventPointingClass: fc.EventPointing,
       renderSkeleton: function() {
         this.scroller.overflowX = 'auto';
@@ -1793,9 +1825,10 @@ var register_team_week_view = function register_team_week_view() {
       renderSegList: function(segs) {
         var view = this;
         var today = this.calendar.getNow().format('YYYY-MM-DD');
+        var month = this.name === 'teamMonth';
         var days = [];
         var rows = Object.create(null);
-        var table = $('<table class="team-week-table">');
+        var table = $('<table class="team-calendar-table">');
         var head = $('<tr>').appendTo($('<thead>').appendTo(table));
         var body = $('<tbody>').appendTo(table);
         $('<th scope="col">').text(t('labels', 'calendar')).appendTo(head);
@@ -1806,16 +1839,21 @@ var register_team_week_view = function register_team_week_view() {
           }
           var is_today = day.format('YYYY-MM-DD') === today;
           days.push({ index: index, today: is_today });
-          $('<th scope="col">').text(day.format('ddd L'))
+          $('<th scope="col">').text(day.format(month ? 'dd D.' : 'ddd L'))
+            .attr('title', day.format('LL'))
             .toggleClass('fc-today', is_today)
             .appendTo(head);
         });
+
+        if (month) {
+          table.css('--team-month-days', days.length);
+        }
 
         $('.calendar_list li.available_calendar').not('.hidden_calendar').each(function() {
           var calendar = $(this).data();
           var row = $('<tr>').appendTo(body);
           var name = $('<th scope="row">').appendTo(row);
-          $('<span class="team-week-color" aria-hidden="true">')
+          $('<span class="team-calendar-color" aria-hidden="true">')
             .css('background-color', calendar.color).appendTo(name);
           name.append(document.createTextNode(calendar.displayname || '(?)'));
           var cells = rows[calendar.calendar] = {};
@@ -1833,15 +1871,20 @@ var register_team_week_view = function register_team_week_view() {
           }
         });
 
-        this.contentEl.empty().append(table);
+        var scroll_left = this.contentEl.scrollLeft();
+        var scroll_top = this.contentEl.scrollTop();
+        this.contentEl.empty().append(table).scrollLeft(scroll_left).scrollTop(scroll_top);
       }
     })
   });
+  $.each(team_view_durations, function(name, duration) {
+    fc.defineView(name, { type: 'teamCalendar', duration: duration });
+  });
 };
 
-var refresh_team_week_rows = function refresh_team_week_rows() {
+var refresh_team_rows = function refresh_team_rows() {
   var view = $('#calendar_view').fullCalendar('getView');
-  if (view.name === 'teamWeek') {
+  if (is_team_view(view)) {
     view.renderSegList(view.eventRenderer.getSegs());
   }
 };
@@ -2240,14 +2283,14 @@ var open_event_modify_recurrent_dialog = function open_event_modify_recurrent_di
 var show_calendar = function show_calendar(calendar_obj) {
   calendar_obj.removeClass('hidden_calendar');
   $('#calendar_view').fullCalendar('addEventSource', calendar_obj.data().eventsource);
-  refresh_team_week_rows();
+  refresh_team_rows();
 };
 
 // Hides a calendar
 var hide_calendar = function hide_calendar(calendar_obj) {
   calendar_obj.addClass('hidden_calendar');
   $('#calendar_view').fullCalendar('removeEventSource', calendar_obj.data().eventsource);
-  refresh_team_week_rows();
+  refresh_team_rows();
 };
 
 // Toggles calendar visibility

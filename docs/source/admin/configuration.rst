@@ -323,8 +323,8 @@ overwritten on upgrades.
 .. confval:: defaults.default_view
 
    Default calendar view when accessing AgenDAV. Allowed values: month, week,
-   day, list and team_week. The team week shows one row per visible calendar
-   and one column per visible weekday.
+   day, list, team_day, team_week and team_month. Team views show one row
+   per visible calendar and one column per visible day in the selected period.
 
    Specify it as a string.
 

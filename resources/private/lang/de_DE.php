@@ -189,7 +189,10 @@ $translations = [
 
     'labels.view_month' => 'Monat',
     'labels.view_week' => 'Woche',
+    'labels.view_team' => 'Teamansicht',
+    'labels.view_team_day' => 'Teamtag',
     'labels.view_team_week' => 'Teamwoche',
+    'labels.view_team_month' => 'Teammonat',
     'labels.view_day' => 'Tag',
     'labels.view_list' => 'Liste',
 

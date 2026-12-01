@@ -402,9 +402,18 @@ span.table_title {
   cursor: pointer;
 }
 
-#calendar_view .team-week-table {
+#calendar_view .fc-teamWeek-view .team-calendar-table {
+  min-width: 55em;
+}
+
+#calendar_view .fc-teamMonth-view .team-calendar-table {
+  --team-month-day-width: 6.5em;
+  min-width: ~"calc(var(--team-name-width) + var(--team-month-day-width) * var(--team-month-days))";
+}
+
+#calendar_view .team-calendar-table {
+  --team-name-width: 13em;
   table-layout: fixed;
-  min-width: 52em;
   border-collapse: separate;
   border-spacing: 0;
 
@@ -429,7 +438,7 @@ span.table_title {
   th:first-child {
     position: sticky;
     left: 0;
-    width: 10em;
+    width: var(--team-name-width);
   }
 
   thead th:first-child {
@@ -450,7 +459,7 @@ span.table_title {
     background-color: #fcf8e3;
   }
 
-  .team-week-color {
+  .team-calendar-color {
     display: inline-block;
     width: .8em;
     height: .8em;
@@ -458,7 +467,7 @@ span.table_title {
     border-radius: 2px;
   }
 
-  .team-week-event {
+  .team-calendar-event {
     display: block;
     width: 100%;
     height: auto;
@@ -469,7 +478,7 @@ span.table_title {
     overflow-wrap: anywhere;
   }
 
-  button.team-week-event {
+  button.team-calendar-event {
     cursor: pointer;
 
     &:focus-visible {
@@ -480,7 +489,11 @@ span.table_title {
 }
 
 @media (max-width: @screen-xs-max) {
-  #calendar_view.team-week-active .fc-toolbar {
+  #calendar_view .fc-teamMonth-view .team-calendar-table {
+    --team-month-day-width: 8em;
+  }
+
+  #calendar_view.team-view-active .fc-toolbar {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
@@ -494,8 +507,11 @@ span.table_title {
       order: -1;
       width: 100%;
 
-      h2 {
+      > * {
         float: none;
+      }
+
+      h2 {
         display: inline-block;
       }
     }
