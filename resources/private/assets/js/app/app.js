@@ -91,17 +91,18 @@ $(document).ready(function() {
 
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
+  var sidebar_enabled = AgenDAVConf.calendar_show_sidebar !== false;
   var sidebar_layout = $('#sidebar').parent();
   var sidebar_key = 'agendav.sidebarCollapsed:' + AgenDAVConf.base_app_url;
-  var sidebar_collapsed = false;
-  if (!kiosk_mode) {
+  var sidebar_collapsed = !sidebar_enabled;
+  if (!kiosk_mode && sidebar_enabled) {
     try {
       sidebar_collapsed = window.localStorage.getItem(sidebar_key) === 'true';
     } catch (e) {
       // Storage is optional, e.g. in restricted browser contexts.
     }
-    sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
   }
+  sidebar_layout.toggleClass('calendar-sidebar-collapsed', sidebar_collapsed);
 
   function update_sidebar_button() {
     var labels = AgenDAVConf.i18n;
@@ -121,7 +122,7 @@ $(document).ready(function() {
   var calendar_header = {
     right:   'month,agendaWeek,agendaDay teamMonth,teamWeek,teamDay teamView customizable_list',
     center: 'title',
-    left:  'calendarSidebar today prev,next'
+    left:  (sidebar_enabled ? 'calendarSidebar ' : '') + 'today prev,next'
   };
   if (kiosk_mode) {
     calendar_header = {
@@ -1296,7 +1297,8 @@ var update_calendar_list = function update_calendar_list(maskbody) {
   updcalendar_ajax_req.done(function(data, textStatus, jqXHR) {
     var was_hidden = {};
     var is_first_load = $('.calendar_list li.available_calendar').length === 0;
-    var hide_all = is_first_load && AgenDAVConf.calendar_start_hidden === true;
+    var hide_all = is_first_load && AgenDAVConf.calendar_start_hidden === true
+      && AgenDAVConf.calendar_show_sidebar !== false;
 
     // Remove old eventSources and remove every list item
     $('.calendar_list li.available_calendar').each(function(index) {

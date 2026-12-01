@@ -232,6 +232,19 @@ overwritten on upgrades.
    the user enables a calendar in the sidebar. Useful for accounts with many
    calendars, to reduce the load on the CalDAV server. Disabled by default.
 
+.. confval:: calendar.show_sidebar
+
+   Shows the calendar sidebar and its toolbar toggle. Disable this option to
+   give the calendar the full width while keeping date navigation and view
+   controls available. Calendar selections in user preferences still apply.
+   When the sidebar is disabled, :confval:`calendar.start_hidden` is ignored
+   because there is no control to re-enable calendars.
+
+   For a full-width team dashboard, set in ``config/settings.php``::
+
+     'defaults.default_view' => 'team_week',
+     'calendar.show_sidebar' => false,
+
 .. confval:: calendar.read_only
 
    Makes the whole instance read-only for every session, regardless of the

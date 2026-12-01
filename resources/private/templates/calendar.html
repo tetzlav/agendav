@@ -3,7 +3,7 @@
 {% block content %}
 {% include 'parts/navbar.html' %}
   <div class="container-fluid">
-  <div class="wrapper">
+  <div class="wrapper{% if not calendar_show_sidebar %} calendar-sidebar-collapsed{% endif %}">
 
     <div id="sidebar">
       {% include 'parts/sidebar.html' %}

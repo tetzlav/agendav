@@ -192,6 +192,9 @@ return [
     // the user enables a calendar.
     'calendar.start_hidden' => false,
 
+    // Display the calendar sidebar and its toggle.
+    'calendar.show_sidebar' => true,
+
     // Make the whole instance read-only: disables creating, editing and
     // deleting events and calendars, and hides the preferences page.
     'calendar.read_only' => false,
