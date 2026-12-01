@@ -195,6 +195,7 @@ $translations = [
     'labels.hide_calendar_sidebar' => 'Kalenderliste ausblenden',
     'labels.view_team_day' => 'Teamtag',
     'labels.view_team_week' => 'Teamwoche',
+    'labels.view_team_10_days' => 'Team: 10 Tage',
     'labels.view_team_month' => 'Teammonat',
     'labels.view_day' => 'Tag',
     'labels.view_list' => 'Liste',

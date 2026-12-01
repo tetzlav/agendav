@@ -76,6 +76,7 @@ $(document).ready(function() {
     'list': 'customizable_list',
     'team_day': 'teamDay',
     'team_week': 'teamWeek',
+    'team_10_days': 'teamTenDays',
     'team_month': 'teamMonth'
   };
   register_team_views();
@@ -87,6 +88,7 @@ $(document).ready(function() {
     alternate_views[standard] = team;
     alternate_views[team] = standard;
   });
+  alternate_views.teamTenDays = 'agendaWeek';
 
   // Kiosk mode: unattended wall screen without controls and interaction
   var kiosk_mode = AgenDAVConf.calendar_kiosk_mode === true;
@@ -110,7 +112,7 @@ $(document).ready(function() {
 
   // Calendar controls, hidden in kiosk mode (title only)
   var calendar_header = {
-    right:   'month,agendaWeek,agendaDay teamMonth,teamWeek,teamDay teamView customizable_list',
+    right:   'month,agendaWeek,agendaDay teamMonth,teamTenDays,teamWeek,teamDay teamView customizable_list',
     center: 'title',
     left:  'calendarSidebar today prev,next'
   };
@@ -142,6 +144,9 @@ $(document).ready(function() {
       }
     },
     header: calendar_header,
+    buttonText: {
+      teamTenDays: '10 ' + (AgenDAVConf.i18n['labels.days'] || 'days')
+    },
     customButtons: {
       calendarSidebar: {
         click: function() {
@@ -1795,6 +1800,7 @@ var reminders_manager_no_entries_placeholder = function reminders_manager_no_ent
 var team_view_durations = {
   teamDay: { days: 1 },
   teamWeek: { weeks: 1 },
+  teamTenDays: { days: 10 },
   teamMonth: { months: 1 }
 };
 
@@ -1866,9 +1872,7 @@ var register_team_views = function register_team_views() {
             .appendTo(head);
         });
 
-        if (month) {
-          table.css('--team-month-days', days.length);
-        }
+        table.css('--team-visible-days', days.length);
 
         $('.calendar_list li.available_calendar').not('.hidden_calendar').each(function() {
           var calendar = $(this).data();

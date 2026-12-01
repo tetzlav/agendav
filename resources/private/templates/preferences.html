@@ -86,7 +86,7 @@
     <div class="form-group">
         <label for="default_view">{% trans %}labels.default_view{% endtrans %}</label>
         <select class="form-control" name="default_view">
-            {% for view in ['month', 'week', 'day', 'list', 'team_month', 'team_week', 'team_day'] %}
+            {% for view in ['month', 'week', 'day', 'list', 'team_month', 'team_10_days', 'team_week', 'team_day'] %}
             <option value="{{ view }}"{% if default_view == view %} selected="selected"{% endif %}>
                 {{ ('labels.view_' ~ view) |trans }}
             </option>

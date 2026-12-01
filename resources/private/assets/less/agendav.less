@@ -420,9 +420,14 @@ span.table_title {
   min-width: 55em;
 }
 
-#calendar_view .fc-teamMonth-view .team-calendar-table {
-  --team-month-day-width: 6.5em;
-  min-width: ~"calc(var(--team-name-width) + var(--team-month-day-width) * var(--team-month-days))";
+#calendar_view .fc-teamMonth-view .team-calendar-table,
+#calendar_view .fc-teamTenDays-view .team-calendar-table {
+  --team-day-width: 6.5em;
+  min-width: ~"calc(var(--team-name-width) + var(--team-day-width) * var(--team-visible-days))";
+}
+
+#calendar_view .fc-teamTenDays-view .team-calendar-table {
+  --team-day-width: 8.5em;
 }
 
 #calendar_view .team-calendar-table {
@@ -504,7 +509,7 @@ span.table_title {
 
 @media (max-width: @screen-xs-max) {
   #calendar_view .fc-teamMonth-view .team-calendar-table {
-    --team-month-day-width: 8em;
+    --team-day-width: 8em;
   }
 
   #calendar_view.team-view-active .fc-toolbar {
